@@ -18,22 +18,14 @@ fi
 
 # Available json fields:
 # attempt, conclusion, createdAt, databaseId, displayTitle, event, headBranch, headSha, name, number, startedAt, status, updatedAt, url, workflowDatabaseId, workflowName
-data=$(gh run list --json attempt,conclusion,createdAt,databaseId,displayTitle,event,headBranch,headSha,name,number,startedAt,status,updatedAt,url,workflowDatabaseId,workflowName  --limit 50)
+data=$(gh run list --json attempt,conclusion,createdAt,databaseId,displayTitle,event,headBranch,headSha,name,number,startedAt,status,updatedAt,url,workflowDatabaseId,workflowName --limit 50)
 
-id=$(echo "$data"| jq -r '.[] | [ .databaseId, .displayTitle, .headBranch, .attempt, .status, .conclusion, .event, .createdAt, .url, .databaseId, .displayTitle,   .headSha,  .number, .startedAt,  .updatedAt,   .workflowName] | @tsv' \
-| fzf-tmux -p 80%,70% --with-nth=2 --delimiter=$'\t'  \
---preview 'echo -e Title: {2} \
-"\n"Branch: {3} \
-"\n"Attempt: {4}\
-"\n"Status: {5}\
-"\n"Conclusion: {6}\
-"\n"Event: {7}\
-"\n"Created at: "$(date --date {8})"  \
-"\n"URL: {9} \
-"\n"ID: {1} '\
- --border-label '  GitHub Actions   ' \
-  --preview-window 'right:55%' \
-| cut --fields=1)
+id=$(echo "$data" | jq -r '.[] | [ .databaseId, .displayTitle, .headBranch, .attempt, .status, .conclusion, .event, .createdAt, .url, .databaseId, .displayTitle,   .headSha,  .number, .startedAt,  .updatedAt,   .workflowName] | @tsv' |
+  fzf-tmux -p 80%,70% --with-nth=2 --delimiter=$'\t' \
+    --preview 'printf "Title: %s\nBranch: %s\nAttempt: %s\nStatus: %s\nConclusion: %s\nEvent: %s\nCreated at: %s\nURL: %s\nID: %s\n" "{2}" "{3}" "{4}" "{5}" "{6}" "{7}" "$(jq -rn --arg d "{8}" --arg fmt "%a %b %e %H:%M:%S %Y" '\''$d | try (strptime("%Y-%m-%dT%H:%M:%SZ") | strftime($fmt)) catch $d'\'')" "{9}" "{1}"' \
+    --border-label '  GitHub Actions   ' \
+    --preview-window 'right:55%' |
+  cut -f1)
 
 if [ -z "$id" ]; then
   exit 0
