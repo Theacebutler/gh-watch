@@ -1,5 +1,4 @@
 # build outputs
 /gh-watch
-/gh-watch-runs
-/gh-watch-runs-*
+/gh-watch-*
 /dist/

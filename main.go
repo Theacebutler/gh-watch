@@ -5,8 +5,8 @@ import (
 	"os"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/theacebutler/gh-watch-runs/internal/gh"
-	"github.com/theacebutler/gh-watch-runs/internal/tui"
+	"github.com/Theacebutler/gh-watch/internal/gh"
+	"github.com/Theacebutler/gh-watch/internal/tui"
 )
 
 func main() {

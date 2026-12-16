@@ -1,4 +1,4 @@
-BINARY := gh-watch-runs
+BINARY := gh-watch
 
 .PHONY: build clean test fmt vet tidy
 

@@ -1,4 +1,4 @@
-module github.com/theacebutler/gh-watch-runs
+module github.com/Theacebutler/gh-watch
 
 go 1.26.0
 

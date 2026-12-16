@@ -9,7 +9,7 @@ import (
 	"charm.land/bubbles/v2/list"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/theacebutler/gh-watch-runs/internal/gh"
+	"github.com/Theacebutler/gh-watch/internal/gh"
 )
 
 type runItem struct {
@@ -181,7 +181,7 @@ func (m Model) View() tea.View {
 		return v
 	}
 
-	header := headerStyle.Render("gh-watch-runs")
+	header := headerStyle.Render("gh-watch")
 	var content string
 	if m.loading {
 		content = appStyle.Render(header + "\n\nLoading workflow runs...")
