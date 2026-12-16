@@ -1,7 +1,7 @@
 # Go TUI migration sketch
 
 ## Why
-The original implementation was a Bash script (`gh-watch-runs`) that pipes `gh run list` JSON through `jq` and `fzf-tmux`, then runs `gh run watch`. It works, but the UI is limited to fzf's table/preview model and is hard to extend.
+The original implementation was a Bash script that pipes `gh run list` JSON through `jq` and `fzf-tmux`, then runs `gh run watch`. It works, but the UI is limited to fzf's table/preview model and is hard to extend.
 
 The target is a Go TUI using Bubble Tea (Model/Update/View) and Lip Gloss (styles/layout), similar to the architecture used by `gh-dash`.
 

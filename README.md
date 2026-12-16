@@ -23,7 +23,7 @@ This repository is named `gh-watch`, so the `gh` extension command is:
 gh watch
 ```
 
-> Releases must include precompiled binaries named with the `gh` extension convention (for example `gh-watch-runs-darwin-arm64`, `gh-watch-runs-linux-amd64`, `gh-watch-runs-windows-amd64.exe`). The included GitHub Actions workflow uses `cli/gh-extension-precompile` to publish those assets on `v*` tags.
+> Releases must include precompiled binaries named with the `gh` extension convention (for example `gh-watch-darwin-arm64`, `gh-watch-linux-amd64`, `gh-watch-windows-amd64.exe`). The included GitHub Actions workflow uses `cli/gh-extension-precompile` to publish those assets on `v*` tags.
 
 ### From source
 
