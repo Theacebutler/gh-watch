@@ -1,4 +1,4 @@
-# gh-watch-runs
+# gh-watch
 
 Interactive TUI to browse and watch GitHub Actions workflow runs.
 
@@ -14,13 +14,13 @@ Built with Go, [Bubble Tea v2](https://charm.land/bubbletea/v2), [Bubbles](https
 ### As a `gh` extension (release asset)
 
 ```bash
-gh extension install Theacebutler/gh-watch-runs
+gh extension install Theacebutler/gh-watch
 ```
 
-This repository is named `gh-watch-runs`, so the `gh` extension command is:
+This repository is named `gh-watch`, so the `gh` extension command is:
 
 ```bash
-gh watch-runs
+gh watch
 ```
 
 > Releases must include precompiled binaries named with the `gh` extension convention (for example `gh-watch-runs-darwin-arm64`, `gh-watch-runs-linux-amd64`, `gh-watch-runs-windows-amd64.exe`). The included GitHub Actions workflow uses `cli/gh-extension-precompile` to publish those assets on `v*` tags.
@@ -28,8 +28,8 @@ gh watch-runs
 ### From source
 
 ```bash
-go build -o gh-watch-runs .
-./gh-watch-runs
+go build -o gh-watch .
+./gh-watch
 ```
 
 Run from inside any git repository with GitHub Actions. No arguments needed.
@@ -56,12 +56,12 @@ make fmt
 make vet
 make test
 make build
-./gh-watch-runs
+./gh-watch
 ```
 
 ## Release / packaging
 
-- The extension binary name is `gh-watch-runs` (matches this repo name).
+- The extension binary name is `gh-watch` (matches this repo name).
 - Push a semver tag like `v0.1.0` to trigger `.github/workflows/release.yml`.
 - `cli/gh-extension-precompile` builds and uploads platform binaries for `gh extension install`.
 
