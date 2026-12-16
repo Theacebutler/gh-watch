@@ -5,10 +5,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/charmbracelet/bubbles/key"
-	"github.com/charmbracelet/bubbles/list"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/key"
+	"charm.land/bubbles/v2/list"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/theacebutler/gh-watch-runs/internal/gh"
 )
 
@@ -126,7 +126,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		switch msg.String() {
 		case "ctrl+c", "q":
 			m.quitting = true
@@ -171,36 +171,41 @@ func (m *Model) layout() {
 	_ = detailWidth
 }
 
-func (m Model) View() string {
+func (m Model) View() tea.View {
 	if m.quitting && m.selectedID == "" && m.err == nil && !m.loading {
-		return ""
+		return tea.NewView("")
 	}
 	if m.width == 0 {
-		return "Loading..."
+		v := tea.NewView("Loading...")
+		v.AltScreen = true
+		return v
 	}
 
 	header := headerStyle.Render("gh-watch-runs")
+	var content string
 	if m.loading {
-		return appStyle.Render(header + "\n\nLoading workflow runs...")
-	}
-	if m.err != nil {
-		return appStyle.Render(header + "\n\n" + errorStyle.Render(m.err.Error()) + "\n\nPress r to retry, q to quit.")
-	}
-	if len(m.runs) == 0 {
-		return appStyle.Render(header + "\n\nNo workflow runs found in the current repository.\n\nPress r to refresh, q to quit.")
+		content = appStyle.Render(header + "\n\nLoading workflow runs...")
+	} else if m.err != nil {
+		content = appStyle.Render(header + "\n\n" + errorStyle.Render(m.err.Error()) + "\n\nPress r to retry, q to quit.")
+	} else if len(m.runs) == 0 {
+		content = appStyle.Render(header + "\n\nNo workflow runs found in the current repository.\n\nPress r to refresh, q to quit.")
+	} else {
+		listView := m.list.View()
+		detail := m.detailView()
+		if m.width < 90 {
+			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, listView, "", detail))
+		} else {
+			left := boxStyle.Width(m.list.Width() + 2).Render(listView)
+			right := boxStyle.Width(max(30, m.width-m.list.Width()-8)).Render(detail)
+			body := lipgloss.JoinHorizontal(lipgloss.Top, left, right)
+			help := faintStyle.Render("enter: watch run • r: refresh • /: filter • q: quit")
+			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, body, help))
+		}
 	}
 
-	listView := m.list.View()
-	detail := m.detailView()
-	if m.width < 90 {
-		return appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, listView, "", detail))
-	}
-
-	left := boxStyle.Width(m.list.Width() + 2).Render(listView)
-	right := boxStyle.Width(max(30, m.width-m.list.Width()-8)).Render(detail)
-	body := lipgloss.JoinHorizontal(lipgloss.Top, left, right)
-	help := faintStyle.Render("enter: watch run • r: refresh • /: filter • q: quit")
-	return appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, body, help))
+	v := tea.NewView(content)
+	v.AltScreen = true
+	return v
 }
 
 func (m Model) detailView() string {

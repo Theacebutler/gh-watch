@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"os"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/theacebutler/gh-watch-runs/internal/gh"
 	"github.com/theacebutler/gh-watch-runs/internal/tui"
-	tea "github.com/charmbracelet/bubbletea"
 )
 
 func main() {
@@ -17,7 +17,7 @@ func main() {
 
 	client := gh.New()
 	m := tui.New(client)
-	p := tea.NewProgram(m, tea.WithAltScreen())
+	p := tea.NewProgram(m)
 	finalModel, err := p.Run()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
