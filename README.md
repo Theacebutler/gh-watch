@@ -1,35 +1,73 @@
-# gh-watch-runs
+# gh-watch
 
 Interactive TUI to browse and watch GitHub Actions workflow runs.
 
-Combines `gh`, `jq`, and `fzf-tmux` for a searchable list of recent runs in a tmux popup with a detail preview pane. Selecting a run streams its live logs via `gh run watch`.
+Built with Go, [Bubble Tea v2](https://charm.land/bubbletea/v2), [Bubbles](https://charm.land/bubbles/v2), and [Lip Gloss v2](https://charm.land/lipgloss/v2). It uses the local `gh` CLI for GitHub authentication and data.
 
 ## Prerequisites
 
-- [jq](https://jqlang.github.io/jq/) — JSON processor
-- [fzf](https://github.com/junegunn/fzf) — fuzzy finder (provides `fzf-tmux`)
-- [tmux](https://github.com/tmux/tmux) — terminal multiplexer (optional)
+- [GitHub CLI (`gh`)](https://cli.github.com/) installed and authenticated
+- Go (matching `go.mod`, currently Go 1.25+) for building from source
 
 ## Installation
 
-```bash
- gh extension install theacebutler/gh-watch-runs
-```
-
-## Usage
+### As a `gh` extension (release asset)
 
 ```bash
-gh watch-runs
+gh extension install Theacebutler/gh-watch
 ```
 
-Run from inside any git repository connected to GitHub. No arguments needed.
+This repository is named `gh-watch`, so the `gh` extension command is:
+
+```bash
+gh watch
+```
+
+> Releases must include precompiled binaries named with the `gh` extension convention (for example `gh-watch-darwin-arm64`, `gh-watch-linux-amd64`, `gh-watch-windows-amd64.exe`). The included GitHub Actions workflow uses `cli/gh-extension-precompile` to publish those assets on `v*` tags.
+
+### From source
+
+```bash
+go build -o gh-watch .
+./gh-watch
+```
+
+Run from inside any git repository with GitHub Actions. No arguments needed.
+
+## Controls
+
+- `↑`/`↓` or `j`/`k`: move selection
+- `/`: filter runs
+- `enter`: watch the selected run (`gh run watch`)
+- `r`: refresh run list
+- `q`: quit
 
 ## How it works
 
-1. Verifies `gh` is installed and authenticated.
-2. Lists up to 50 recent workflow runs via `gh run list --json`.
-3. Pipes into `fzf-tmux` for interactive selection with a preview panel showing title, branch, status, conclusion, event, URL, and run ID.
-4. On selection, calls `gh run watch <databaseId>` to stream live logs.
+1. Verifies `gh` is installed.
+2. Loads recent workflow runs via `gh run list --json`.
+3. Shows runs in a Bubble Tea list with a detail pane (status, conclusion, branch, event, timestamps, URL, ID).
+4. On selection, exits the TUI and runs `gh run watch <databaseId>` to stream logs.
+
+## Development
+
+```bash
+make fmt
+make vet
+make test
+make build
+./gh-watch
+```
+
+## Release / packaging
+
+- The extension binary name is `gh-watch` (matches this repo name).
+- Push a semver tag like `v0.1.0` to trigger `.github/workflows/release.yml`.
+- `cli/gh-extension-precompile` builds and uploads platform binaries for `gh extension install`.
+
+## Migration notes
+
+The previous Bash/fzf/tmux implementation was ported to a Go TUI. See [`docs/migration-go-tui.md`](docs/migration-go-tui.md) for the migration sketch.
 
 ## License
 

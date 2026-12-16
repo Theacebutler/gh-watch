@@ -1,0 +1,4 @@
+# build outputs
+/gh-watch
+/gh-watch-*
+/dist/
