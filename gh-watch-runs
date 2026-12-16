@@ -20,8 +20,39 @@ fi
 # attempt, conclusion, createdAt, databaseId, displayTitle, event, headBranch, headSha, name, number, startedAt, status, updatedAt, url, workflowDatabaseId, workflowName
 data=$(gh run list --json attempt,conclusion,createdAt,databaseId,displayTitle,event,headBranch,headSha,name,number,startedAt,status,updatedAt,url,workflowDatabaseId,workflowName --limit 50)
 
-id=$(echo "$data" | jq -r '.[] | [ .databaseId, .displayTitle, .headBranch, .attempt, .status, .conclusion, .event, .createdAt, .url, .databaseId, .displayTitle,   .headSha,  .number, .startedAt,  .updatedAt,   .workflowName] | @tsv' |
-  fzf-tmux -p 80%,70% --with-nth=2 --delimiter=$'\t' \
+id=$(echo "$data" | jq -r '
+  def color($code): "\u001b[" + $code + "m" + . + "\u001b[0m";
+  def c_status:
+    if . == "completed" then (. | color("32"))
+    elif . == "in_progress" then (. | color("34"))
+    elif . == "queued" or . == "waiting" or . == "pending" or . == "requested" then (. | color("33"))
+    else . end;
+  def c_conclusion:
+    if . == "success" then (. | color("32"))
+    elif . == "failure" or . == "timed_out" or . == "startup_failure" or . == "action_required" then (. | color("31"))
+    elif . == "cancelled" then (. | color("33"))
+    elif . == "skipped" or . == "neutral" then (. | color("90"))
+    elif . == null or . == "" then "-"
+    else . end;
+  .[] | [
+    .databaseId,
+    .displayTitle,
+    .headBranch,
+    .attempt,
+    ((.status // "-") | c_status),
+    ((.conclusion // "") | c_conclusion),
+    .event,
+    .createdAt,
+    .url,
+    .databaseId,
+    .displayTitle,
+    .headSha,
+    .number,
+    .startedAt,
+    .updatedAt,
+    .workflowName
+  ] | @tsv' |
+  fzf-tmux -p 80%,70% --ansi --with-nth=2 --delimiter=$'\t' \
     --preview 'printf "Title: %s\nBranch: %s\nAttempt: %s\nStatus: %s\nConclusion: %s\nEvent: %s\nCreated at: %s\nURL: %s\nID: %s\n" "{2}" "{3}" "{4}" "{5}" "{6}" "{7}" "$(jq -rn --arg d "{8}" --arg fmt "%a %b %e %H:%M:%S %Y" '\''$d | try (strptime("%Y-%m-%dT%H:%M:%SZ") | strftime($fmt)) catch $d'\'')" "{9}" "{1}"' \
     --border-label '  GitHub Actions   ' \
     --preview-window 'right:55%' |
@@ -30,11 +61,9 @@ id=$(echo "$data" | jq -r '.[] | [ .databaseId, .displayTitle, .headBranch, .att
 if [ -z "$id" ]; then
   exit 0
 fi
-# if this is a tmux session, open a popup
-# if [ -n "$TMUX" ]; then
-#   tmux display-popup -d '#{pane_current_path}'  -w 80% -h 70%  'gh run watch "$id"'
-#   gh run watch "$id"
-# else
-#   gh run watch "$id"
-# fi
-gh run watch "$id"
+
+if [ -n "$TMUX" ]; then
+  tmux display-popup -d '#{pane_current_path}' -w 80% -h 70% "gh run watch ${id}"
+else
+  gh run watch "$id"
+fi
