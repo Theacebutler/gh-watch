@@ -2,23 +2,34 @@
 
 Interactive TUI to browse and watch GitHub Actions workflow runs.
 
-Built with Go, [Bubble Tea](https://github.com/charmbracelet/bubbletea), and [Lip Gloss](https://github.com/charmbracelet/lipgloss). It uses the local `gh` CLI for GitHub authentication and data.
+Built with Go, [Bubble Tea v2](https://charm.land/bubbletea/v2), [Bubbles](https://charm.land/bubbles/v2), and [Lip Gloss v2](https://charm.land/lipgloss/v2). It uses the local `gh` CLI for GitHub authentication and data.
 
 ## Prerequisites
 
 - [GitHub CLI (`gh`)](https://cli.github.com/) installed and authenticated
-- Go 1.21+ (for building from source)
+- Go (matching `go.mod`, currently Go 1.25+) for building from source
 
 ## Installation
 
+### As a `gh` extension (release asset)
+
 ```bash
-gh extension install theacebutler/gh-watch-runs
+gh extension install Theacebutler/gh-watch-runs
 ```
 
-## Usage
+This repository is named `gh-watch-runs`, so the `gh` extension command is:
 
 ```bash
 gh watch-runs
+```
+
+> Releases must include precompiled binaries named with the `gh` extension convention (for example `gh-watch-runs-darwin-arm64`, `gh-watch-runs-linux-amd64`, `gh-watch-runs-windows-amd64.exe`). The included GitHub Actions workflow uses `cli/gh-extension-precompile` to publish those assets on `v*` tags.
+
+### From source
+
+```bash
+go build -o gh-watch-runs .
+./gh-watch-runs
 ```
 
 Run from inside any git repository with GitHub Actions. No arguments needed.
@@ -41,13 +52,22 @@ Run from inside any git repository with GitHub Actions. No arguments needed.
 ## Development
 
 ```bash
-go build -o gh-watch-runs .
+make fmt
+make vet
+make test
+make build
 ./gh-watch-runs
 ```
 
+## Release / packaging
+
+- The extension binary name is `gh-watch-runs` (matches this repo name).
+- Push a semver tag like `v0.1.0` to trigger `.github/workflows/release.yml`.
+- `cli/gh-extension-precompile` builds and uploads platform binaries for `gh extension install`.
+
 ## Migration notes
 
-The previous Bash/fzf/tmux implementation is being ported to a Go TUI. See [`docs/migration-go-tui.md`](docs/migration-go-tui.md) for the migration sketch.
+The previous Bash/fzf/tmux implementation was ported to a Go TUI. See [`docs/migration-go-tui.md`](docs/migration-go-tui.md) for the migration sketch.
 
 ## License
 

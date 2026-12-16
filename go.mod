@@ -1,6 +1,6 @@
 module github.com/theacebutler/gh-watch-runs
 
-go 1.27.5
+go 1.26.0
 
 require (
 	charm.land/bubbles/v2 v2.2.2
