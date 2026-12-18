@@ -18,18 +18,13 @@ func main() {
 	client := gh.New()
 	m := tui.New(client)
 	p := tea.NewProgram(m)
-	finalModel, err := p.Run()
-	if err != nil {
+	if _, err := p.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 
-	if fm, ok := finalModel.(tui.Model); ok {
-		if id := fm.SelectedRunID(); id != "" {
-			if err := client.WatchRun(id); err != nil {
-				fmt.Fprintln(os.Stderr, err)
-				os.Exit(1)
-			}
-		}
-	}
+	// Both the run list and the live progress of a running job are views of
+	// this single program, so they share one alternate screen. By the time
+	// Run returns, Bubble Tea has discarded the alternate screen and restored
+	// the user's original terminal: no frames, styles, or summaries remain.
 }

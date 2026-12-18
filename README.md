@@ -38,7 +38,8 @@ Run from inside any git repository with GitHub Actions. No arguments needed.
 
 - `↑`/`↓` or `j`/`k`: move selection
 - `/`: filter runs
-- `enter`: watch the selected run (`gh run watch`)
+- `enter`: watch the selected run's live progress (in-app)
+- `esc`: return from the watch view to the run list
 - `r`: refresh run list
 - `q`: quit
 
@@ -47,7 +48,10 @@ Run from inside any git repository with GitHub Actions. No arguments needed.
 1. Verifies `gh` is installed.
 2. Loads recent workflow runs via `gh run list --json`.
 3. Shows runs in a Bubble Tea list with a detail pane (status, conclusion, branch, event, timestamps, URL, ID).
-4. On selection, exits the TUI and runs `gh run watch <databaseId>` to stream logs.
+4. On selection, switches to an in-app watch view that polls run status, jobs, and steps every 3 seconds until the run completes.
+5. Pressing `q` exits the program.
+
+The entire program — both the run list and the live watch view — renders on one alternate screen, like `less` or `vim`. Its frames, cursor movements, and styles never enter your scrollback. When you quit, the alternate screen is discarded and your original terminal is restored with nothing left from the program on screen.
 
 ## Development
 
