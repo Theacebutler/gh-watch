@@ -49,6 +49,8 @@ Run from inside any git repository with GitHub Actions. No arguments needed.
 3. Shows runs in a Bubble Tea list with a detail pane (status, conclusion, branch, event, timestamps, URL, ID).
 4. On selection, exits the TUI and runs `gh run watch <databaseId>` to stream logs.
 
+The TUI renders on an alternate screen, like `less` or `vim`, so its frames and cursor movements never enter your scrollback. When it exits, your original screen is restored and `gh run watch` streams into the primary screen.
+
 ## Development
 
 ```bash

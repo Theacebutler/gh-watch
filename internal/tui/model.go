@@ -171,35 +171,43 @@ func (m *Model) layout() {
 	_ = detailWidth
 }
 
+// View renders every frame on the alternate screen. Bubble Tea keeps the
+// program in that buffer until shutdown and restores the user's original
+// screen and cursor position from the last rendered view. Every render path
+// therefore has to request the alternate screen, including the empty view
+// produced on quit: if the final view dropped the flag, the renderer would
+// switch back to the primary screen and paint the closing frame there.
 func (m Model) View() tea.View {
-	if m.quitting && m.selectedID == "" && m.err == nil && !m.loading {
-		return tea.NewView("")
-	}
-	if m.width == 0 {
-		v := tea.NewView("Loading...")
-		v.AltScreen = true
-		return v
-	}
-
-	header := headerStyle.Render("gh-watch")
 	var content string
-	if m.loading {
-		content = appStyle.Render(header + "\n\nLoading workflow runs...")
-	} else if m.err != nil {
-		content = appStyle.Render(header + "\n\n" + errorStyle.Render(m.err.Error()) + "\n\nPress r to retry, q to quit.")
-	} else if len(m.runs) == 0 {
-		content = appStyle.Render(header + "\n\nNo workflow runs found in the current repository.\n\nPress r to refresh, q to quit.")
-	} else {
-		listView := m.list.View()
-		detail := m.detailView()
-		if m.width < 90 {
-			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, listView, "", detail))
-		} else {
-			left := boxStyle.Width(m.list.Width() + 2).Render(listView)
-			right := boxStyle.Width(max(30, m.width-m.list.Width()-8)).Render(detail)
-			body := lipgloss.JoinHorizontal(lipgloss.Top, left, right)
-			help := faintStyle.Render("enter: watch run • r: refresh • /: filter • q: quit")
-			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, body, help))
+
+	switch {
+	case m.quitting && m.selectedID == "" && m.err == nil && !m.loading:
+		// Blank frame, but still on the alternate screen so teardown happens
+		// when Bubble Tea shuts down rather than during this final render.
+		content = ""
+	case m.width == 0:
+		content = "Loading..."
+	default:
+		header := headerStyle.Render("gh-watch")
+		switch {
+		case m.loading:
+			content = appStyle.Render(header + "\n\nLoading workflow runs...")
+		case m.err != nil:
+			content = appStyle.Render(header + "\n\n" + errorStyle.Render(m.err.Error()) + "\n\nPress r to retry, q to quit.")
+		case len(m.runs) == 0:
+			content = appStyle.Render(header + "\n\nNo workflow runs found in the current repository.\n\nPress r to refresh, q to quit.")
+		default:
+			listView := m.list.View()
+			detail := m.detailView()
+			if m.width < 90 {
+				content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, listView, "", detail))
+			} else {
+				left := boxStyle.Width(m.list.Width() + 2).Render(listView)
+				right := boxStyle.Width(max(30, m.width-m.list.Width()-8)).Render(detail)
+				body := lipgloss.JoinHorizontal(lipgloss.Top, left, right)
+				help := faintStyle.Render("enter: watch run • r: refresh • /: filter • q: quit")
+				content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, body, help))
+			}
 		}
 	}
 
