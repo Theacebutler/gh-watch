@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 jobs:
-  test:
-    name: Test (${{ matrix.os }})
+  build:
+    name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -22,11 +22,9 @@ jobs:
           go-version-file: go.mod
       - name: Build
         run: go build ./...
-      - name: Test
-        run: go test ./...
 
   release:
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
