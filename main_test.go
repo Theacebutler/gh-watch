@@ -97,7 +97,25 @@ func stubGH(t *testing.T) string {
 		"esac\n"
 	if runtime.GOOS == "windows" {
 		name += ".bat"
-		script = "@echo off\necho %* >> \"%GH_STUB_LOG%\"\necho " + strings.ReplaceAll(stubRunList, "\"", "\\\"") + "\n"
+		runListPath := filepath.Join(dir, "run-list.json")
+		runDetailPath := filepath.Join(dir, "run-detail.json")
+		if err := os.WriteFile(runListPath, []byte(stubRunList), 0o644); err != nil {
+			t.Fatalf("write run list fixture: %v", err)
+		}
+		if err := os.WriteFile(runDetailPath, []byte(stubRunDetail), 0o644); err != nil {
+			t.Fatalf("write run detail fixture: %v", err)
+		}
+		script = "@echo off\r\n" +
+			"echo %*>> \"%GH_STUB_LOG%\"\r\n" +
+			"if \"%1 %2\"==\"run list\" (\r\n" +
+			"  type \"" + runListPath + "\"\r\n" +
+			"  exit /b 0\r\n" +
+			")\r\n" +
+			"if \"%1 %2\"==\"run view\" (\r\n" +
+			"  type \"" + runDetailPath + "\"\r\n" +
+			"  exit /b 0\r\n" +
+			")\r\n" +
+			"echo []\r\n"
 	}
 	if err := os.WriteFile(filepath.Join(dir, name), []byte(script), 0o755); err != nil {
 		t.Fatalf("write fake gh: %v", err)

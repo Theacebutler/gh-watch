@@ -14,7 +14,13 @@ func TestViewRunParsesJobsAndSteps(t *testing.T) {
 		`{"databaseId":1234,"displayTitle":"Build","workflowName":"CI","status":"in_progress","conclusion":"","jobs":[{"databaseId":1,"name":"build","status":"in_progress","conclusion":"","steps":[{"name":"Checkout","status":"completed","conclusion":"success","number":1}]}]}` + "\nJSON\n"
 	if runtime.GOOS == "windows" {
 		name += ".bat"
-		body = "@echo off\necho " + `{"databaseId":1234,"status":"in_progress"}` + "\n"
+		detailPath := filepath.Join(dir, "run-detail.json")
+		detail := `{"databaseId":1234,"displayTitle":"Build","workflowName":"CI","status":"in_progress","conclusion":"","jobs":[{"databaseId":1,"name":"build","status":"in_progress","conclusion":"","steps":[{"name":"Checkout","status":"completed","conclusion":"success","number":1}]}]}`
+		if err := os.WriteFile(detailPath, []byte(detail), 0o644); err != nil {
+			t.Fatalf("write run detail fixture: %v", err)
+		}
+		body = "@echo off\r\n" +
+			"type \"" + detailPath + "\"\r\n"
 	}
 	path := filepath.Join(dir, name)
 	if err := os.WriteFile(path, []byte(body), 0o755); err != nil {
