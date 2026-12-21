@@ -440,12 +440,14 @@ func (m *Model) layout() {
 		listWidth = m.width
 		detailWidth = 0
 	}
-	h := m.height - 5
+
+	// Search box takes 1 row at the top of the left area
+	searchHeight := 1
+	h := m.height - searchHeight - 5
 	if h < 10 {
-		h = m.height
+		h = m.height - 5
 	}
 	m.list.SetSize(listWidth, h)
-	_ = detailWidth
 
 	// textinput reserves one extra column for the cursor at end of input.
 	m.search.SetWidth(max(0, m.searchAreaWidth()-5-lipgloss.Width(m.searchLabel())))
@@ -459,7 +461,8 @@ func (m Model) searchAreaWidth() int {
 		return 0
 	}
 	available := m.width - 4 // appStyle horizontal padding
-	return min(40, max(16, available*2/5))
+	// Increase max width from 40 to 60 for larger search box
+	return min(60, max(24, available*2/5))
 }
 
 func (m Model) searchLabel() string {
@@ -496,9 +499,9 @@ func (m Model) View() tea.View {
 		header := m.headerBlock()
 		switch {
 		case m.loading:
-			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, "", "Loading workflow runs..."))
+			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, searchStyle.Render(m.search.View()), "", "Loading workflow runs..."))
 		case m.err != nil:
-			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, "", errorStyle.Render(m.err.Error()), "", "Press r to retry, q to quit."))
+			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, searchStyle.Render(m.search.View()), "", errorStyle.Render(m.err.Error()), "", "Press r to retry, q to quit."))
 		case len(m.runs) == 0:
 			where := "the current repository"
 			if repo := m.currentRepo(); repo != "" {
@@ -508,14 +511,15 @@ func (m Model) View() tea.View {
 			} else if actor := m.target.Actor; actor != "" {
 				where = "runs triggered by " + actor
 			}
-			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, "", fmt.Sprintf("No workflow runs found in %s.", where), "", "Press r to refresh, q to quit."))
+			content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, searchStyle.Render(m.search.View()), "", fmt.Sprintf("No workflow runs found in %s.", where), "", "Press r to refresh, q to quit."))
 		default:
 			listView := m.list.View()
 			detail := m.detailView()
+			searchView := searchStyle.Render(m.search.View())
 			if m.width < 90 {
-				content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, listView, "", detail))
+				content = appStyle.Render(lipgloss.JoinVertical(lipgloss.Left, header, searchView, listView, "", detail))
 			} else {
-				left := boxStyle.Width(m.list.Width() + 2).Render(listView)
+				left := lipgloss.JoinVertical(lipgloss.Left, searchView, boxStyle.Width(m.list.Width()+2).Render(listView))
 				right := boxStyle.Width(max(30, m.width-m.list.Width()-8)).Render(detail)
 				body := lipgloss.JoinHorizontal(lipgloss.Top, left, right)
 				help := faintStyle.Render("enter: watch run • r: refresh • /: filter • s: search • q: quit")
@@ -538,14 +542,7 @@ func (m Model) headerBlock() string {
 }
 
 func (m Model) headerView() string {
-	header := headerStyle.MarginBottom(0).Render("gh-watch")
-	area := m.searchAreaWidth()
-	if area == 0 {
-		return header
-	}
-	search := searchStyle.Width(area - 4).Render(m.searchLabel() + m.search.View())
-	leftWidth := max(0, m.width-4-area)
-	return lipgloss.JoinHorizontal(lipgloss.Top, lipgloss.NewStyle().Width(leftWidth).Render(header), search)
+	return headerStyle.MarginBottom(0).Render("gh-watch")
 }
 
 func (m Model) noticeView() string {
