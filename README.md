@@ -2,7 +2,7 @@
 
 Interactive TUI to browse and watch GitHub Actions workflow runs.
 
-Built with Go, [Bubble Tea v2](https://charm.land/bubbletea/v2), [Bubbles](https://charm.land/bubbles/v2), and [Lip Gloss v2](https://charm.land/lipgloss/v2). It uses the local `gh` CLI for GitHub authentication and data.
+Built with Go, [Bubble Tea v2](https://charm.land/bubbletea/v2), [Bubbles](https://charm.land/bubbles/v2), and [Lip Gloss v2]. It uses the local `gh` CLI for GitHub authentication and data.
 
 ## Prerequisites
 
@@ -32,7 +32,29 @@ go build -o gh-watch .
 ./gh-watch
 ```
 
-Run from inside any git repository with GitHub Actions. No arguments needed.
+Run from inside any git repository with GitHub Actions, or pass a repository/run reference directly.
+
+## Usage
+
+```bash
+# Current repository (requires a local git checkout connected to GitHub)
+gh watch
+
+# Runs in another repository — no local checkout needed
+gh watch owner/repo
+gh watch https://github.com/owner/repo
+
+# Watch a single run directly
+gh watch https://github.com/owner/repo/actions/runs/123456
+
+# Watch all runs in a user's repositories
+gh watch --user octocat
+
+# Runs in a repo, filtered by who triggered them
+gh watch --user octocat owner/repo
+```
+
+You can also type any of these targets into the search bar in the top right of the TUI and press `enter`. Clear the bar and press `enter` to return to the current repository.
 
 ## Controls
 
@@ -41,13 +63,14 @@ Run from inside any git repository with GitHub Actions. No arguments needed.
 - `enter`: watch the selected run's live progress (in-app)
 - `esc`: return from the watch view to the run list
 - `r`: refresh run list
+- `s`: focus the repository/run search bar (`enter` submits, `esc` blurs)
 - `q`: quit
 
 ## How it works
 
 1. Verifies `gh` is installed.
-2. Loads recent workflow runs via `gh run list --json`.
-3. Shows runs in a Bubble Tea list with a detail pane (status, conclusion, branch, event, timestamps, URL, ID).
+2. Loads recent workflow runs via `gh run list --json`, adding `--repo owner/repo` when a repository was provided or searched. With `--user`, runs are aggregated across that user's repositories.
+3. Shows runs in a Bubble Tea list with a detail pane (status, conclusion, branch, event, timestamps, URL, ID) and a search bar for other repositories, users, or run URLs.
 4. On selection, switches to an in-app watch view that polls run status, jobs, and steps every 3 seconds until the run completes.
 5. Pressing `q` exits the program.
 
