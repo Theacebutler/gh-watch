@@ -3,13 +3,15 @@ package tui
 import "charm.land/lipgloss/v2"
 
 var (
-	appStyle    = lipgloss.NewStyle().Padding(1, 2)
-	headerStyle = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("205")).MarginBottom(1)
-	titleStyle  = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("69"))
-	labelStyle  = lipgloss.NewStyle().Foreground(lipgloss.Color("245")).Width(12)
-	faintStyle  = lipgloss.NewStyle().Faint(true)
-	errorStyle  = lipgloss.NewStyle().Foreground(lipgloss.Color("196")).Bold(true)
-	boxStyle    = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(lipgloss.Color("240")).Padding(0, 1)
+	appStyle         = lipgloss.NewStyle().Padding(1, 2)
+	headerStyle      = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("205")).MarginBottom(1)
+	titleStyle       = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("69"))
+	labelStyle       = lipgloss.NewStyle().Foreground(lipgloss.Color("245")).Width(12)
+	faintStyle       = lipgloss.NewStyle().Faint(true)
+	errorStyle       = lipgloss.NewStyle().Foreground(lipgloss.Color("196")).Bold(true)
+	boxStyle         = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(lipgloss.Color("240")).Padding(0, 1)
+	searchStyle      = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(lipgloss.Color("240")).Padding(0, 1)
+	searchLabelStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("245")).Bold(true)
 )
 
 func statusStyle(status, conclusion string) lipgloss.Style {

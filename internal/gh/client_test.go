@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -41,6 +42,74 @@ func TestViewRunParsesJobsAndSteps(t *testing.T) {
 	if len(detail.Jobs[0].Steps) != 1 || detail.Jobs[0].Steps[0].Name != "Checkout" {
 		t.Fatalf("unexpected steps: %+v", detail.Jobs[0].Steps)
 	}
+}
+
+func TestForRepoDoesNotMutateOriginal(t *testing.T) {
+	original := &Client{bin: "gh"}
+	scoped := original.ForRepo("actions/runner")
+	if original.Repo() != "" {
+		t.Fatalf("original repo = %q, want empty", original.Repo())
+	}
+	if scoped.Repo() != "actions/runner" {
+		t.Fatalf("scoped repo = %q, want actions/runner", scoped.Repo())
+	}
+	if scoped.bin != original.bin {
+		t.Fatal("scoped client should keep the original gh binary")
+	}
+}
+
+func TestListRunsPassesRepo(t *testing.T) {
+	bin, logPath := stubGHLog(t, "[]")
+	if _, err := (&Client{bin: bin}).ForRepo("actions/runner").ListRuns(5); err != nil {
+		t.Fatalf("ListRuns: %v", err)
+	}
+	args := readGHLog(t, logPath)
+	for _, want := range []string{"run list", "--limit 5", "--repo actions/runner"} {
+		if !strings.Contains(args, want) {
+			t.Fatalf("gh args %q missing %q", args, want)
+		}
+	}
+}
+
+func TestViewRunPassesRepo(t *testing.T) {
+	bin, logPath := stubGHLog(t, "{}")
+	if _, err := (&Client{bin: bin}).ForRepo("actions/runner").ViewRun("1234"); err != nil {
+		t.Fatalf("ViewRun: %v", err)
+	}
+	args := readGHLog(t, logPath)
+	for _, want := range []string{"run view 1234", "--repo actions/runner"} {
+		if !strings.Contains(args, want) {
+			t.Fatalf("gh args %q missing %q", args, want)
+		}
+	}
+}
+
+// stubGHLog writes a fake gh that records its arguments and returns an empty
+// run list, so tests can assert that --repo is passed through.
+func stubGHLog(t *testing.T, response string) (bin, logPath string) {
+	t.Helper()
+	dir := t.TempDir()
+	logPath = filepath.Join(dir, "args.log")
+	name := "gh"
+	script := "#!/bin/sh\nprintf '%s\\n' \"$*\" > \"" + logPath + "\"\necho '" + response + "'\n"
+	if runtime.GOOS == "windows" {
+		name += ".bat"
+		script = "@echo off\r\necho %* > \"" + logPath + "\"\r\necho " + response + "\r\n"
+	}
+	bin = filepath.Join(dir, name)
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatalf("write fake gh: %v", err)
+	}
+	return bin, logPath
+}
+
+func readGHLog(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read gh invocation log: %v", err)
+	}
+	return string(data)
 }
 
 func TestViewRunReportsGhError(t *testing.T) {
